@@ -7,10 +7,13 @@ on:
       - main
   workflow_dispatch:
 
-# The repository follows the Arcane agent version as its single version track:
-# the `version:` in arcane-agent/config.yaml is the canonical version, and each
-# new version gets a changelog entry, a git tag (v<version>) and a GitHub
-# Release with the upstream Arcane release notes.
+# The repository follows the Arcane version as its single version track: both
+# arcane-agent/config.yaml and arcane-manager/config.yaml pin the same upstream
+# version (via Renovate), and a release is created only when both versions are
+# equal and the tag does not exist yet — a later push when the second app
+# catches up triggers it. Each release gets changelog entries in both apps, a
+# git tag (v<version>) and a GitHub Release with the upstream Arcane release
+# notes.
 
 concurrency:
   group: release
@@ -32,20 +35,32 @@ jobs:
           fetch-depth: 0
           token: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Read app version
+      - name: Read app versions
         id: version
         run: |
-          VERSION=$(grep -m1 -E '^version:' arcane-agent/config.yaml | sed -E 's/^version:[[:space:]]*"?([^"]+)"?[[:space:]]*$/\1/')
-          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
-          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null 2>&1; then
-            echo "exists=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "exists=false" >> "$GITHUB_OUTPUT"
+          read_version() {
+            grep -m1 -E '^version:' "$1" | sed -E 's/^version:[[:space:]]*"?([^"]+)"?[[:space:]]*$/\1/'
+          }
+          AGENT_VERSION=$(read_version arcane-agent/config.yaml)
+          MANAGER_VERSION=$(read_version arcane-manager/config.yaml)
+          RELEASE=false
+          VERSION="$AGENT_VERSION"
+          if [[ "$AGENT_VERSION" == "$MANAGER_VERSION" ]]; then
+            RELEASE=true
           fi
-          echo "Detected version $VERSION (tag already exists: ${{ steps.version.outputs.exists }})"
+          EXISTS=false
+          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null 2>&1; then
+            EXISTS=true
+          fi
+          echo "agent_version=$AGENT_VERSION" >> "$GITHUB_OUTPUT"
+          echo "manager_version=$MANAGER_VERSION" >> "$GITHUB_OUTPUT"
+          echo "release=$RELEASE" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "exists=$EXISTS" >> "$GITHUB_OUTPUT"
+          echo "Detected Arcane Agent v$AGENT_VERSION and Arcane Manager v$MANAGER_VERSION (release: $RELEASE, tag already exists: $EXISTS)"
 
       - name: Fetch upstream release notes
-        if: steps.version.outputs.exists != 'true'
+        if: steps.version.outputs.release == 'true' && steps.version.outputs.exists != 'true'
         id: notes
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -55,42 +70,43 @@ jobs:
             echo "Fetched upstream release notes for v${{ steps.version.outputs.version }}."
           else
             {
-              echo "Update to Arcane agent v${{ steps.version.outputs.version }}."
+              echo "Update to Arcane v${{ steps.version.outputs.version }} (Arcane Agent and Arcane Manager)."
               echo ""
               echo "See the [upstream release notes](https://github.com/getarcaneapp/arcane/releases/tag/v${{ steps.version.outputs.version }})."
             } > "$NOTES_FILE"
           fi
           echo "notes_file=$NOTES_FILE" >> "$GITHUB_OUTPUT"
 
-      - name: Update changelog, commit and tag
-        if: steps.version.outputs.exists != 'true'
+      - name: Update changelogs, commit and tag
+        if: steps.version.outputs.release == 'true' && steps.version.outputs.exists != 'true'
         run: |
           set -euo pipefail
           VERSION="${{ steps.version.outputs.version }}"
           DATE=$(date +%F)
-          CHANGELOG=arcane-agent/CHANGELOG.md
           ENTRY_FILE=$(mktemp)
           {
             echo "## [$VERSION](https://github.com/SirUli/home-assistant-app-arcane/releases/tag/v$VERSION) ($DATE)"
             echo ""
-            echo "* Update to Arcane agent v$VERSION — see [upstream release notes](https://github.com/getarcaneapp/arcane/releases/tag/v$VERSION)"
+            echo "* Update to Arcane v$VERSION — see [upstream release notes](https://github.com/getarcaneapp/arcane/releases/tag/v$VERSION)"
             echo ""
           } > "$ENTRY_FILE"
-          { head -n 1 "$CHANGELOG"; printf '\n'; cat "$ENTRY_FILE"; tail -n +2 "$CHANGELOG"; } > "${CHANGELOG}.new"
-          mv "${CHANGELOG}.new" "$CHANGELOG"
+          for CHANGELOG in arcane-agent/CHANGELOG.md arcane-manager/CHANGELOG.md; do
+            { head -n 1 "$CHANGELOG"; printf '\n'; cat "$ENTRY_FILE"; tail -n +2 "$CHANGELOG"; } > "${CHANGELOG}.new"
+            mv "${CHANGELOG}.new" "$CHANGELOG"
+          done
           git config user.name "SirUli"
           git config user.email "151354+SirUli@users.noreply.github.com"
-          git add "$CHANGELOG"
+          git add arcane-agent/CHANGELOG.md arcane-manager/CHANGELOG.md
           git commit -m "chore(release): $VERSION [skip ci]"
           git push
           git tag "v$VERSION"
           git push origin "v$VERSION"
 
       - name: Create GitHub Release
-        if: steps.version.outputs.exists != 'true'
+        if: steps.version.outputs.release == 'true' && steps.version.outputs.exists != 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           gh release create "v${{ steps.version.outputs.version }}" \
-            --title "v${{ steps.version.outputs.version }}" \
+            --title "Arcane v${{ steps.version.outputs.version }}" \
             --notes-file "${{ steps.notes.outputs.notes_file }}"

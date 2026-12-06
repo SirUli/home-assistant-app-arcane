@@ -23,8 +23,15 @@
   ],
   packageRules: [
     {
-      // The Dockerfile builds FROM ghcr.io/getarcaneapp/agent:v${BUILD_VERSION};
-      // the tag is driven by config.yaml via the custom manager above.
+      // Both apps track the same upstream version: keep the two config.yaml
+      // bumps in a single PR so the unified release workflow sees equal
+      // versions right after the merge.
+      matchPackageNames: ["getarcaneapp/arcane"],
+      groupName: "Arcane",
+    },
+    {
+      // The Dockerfiles build FROM ghcr.io/getarcaneapp/{agent,manager}:v${BUILD_VERSION};
+      // the tags are driven by the config.yaml files via the custom manager above.
       matchManagers: ["dockerfile"],
       enabled: false,
     },
