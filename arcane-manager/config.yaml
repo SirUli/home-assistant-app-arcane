@@ -1,0 +1,32 @@
+---
+name: "Arcane Manager"
+description: "Run an Arcane Manager — the web UI and API that manages your Docker environment, including the Docker engine of this host."
+# renovate: datasource=github-releases depName=getarcaneapp/arcane
+version: "3.2.1"
+slug: "arcane-manager"
+arch:
+  - aarch64
+  - amd64
+url: https://getarcane.app
+init: false
+docker_api: true
+backup: cold
+ports:
+  3552/tcp: 3552
+ports_description:
+  3552/tcp: "Arcane Manager web interface, REST API, WebSocket and agent tunnel"
+webui: http://[HOST]:[PORT:3552]
+watchdog: http://[HOST]:[PORT:3552]/api/health
+map:
+  - type: data
+    path: /app/data
+options:
+  ARCANE_APP_URL: ""
+  ARCANE_ENCRYPTION_KEY: ""
+  ARCANE_DEFAULT_ADMIN_PASSWORD: ""
+  DOCKER_HOST: "unix:///run/docker.sock"
+schema:
+  ARCANE_APP_URL: str?
+  ARCANE_ENCRYPTION_KEY: password
+  ARCANE_DEFAULT_ADMIN_PASSWORD: password
+  DOCKER_HOST: str?

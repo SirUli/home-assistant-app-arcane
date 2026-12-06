@@ -1,0 +1,29 @@
+configuration:
+  ARCANE_APP_URL:
+    name: Arcane App URL
+    description: >-
+      Optional but strongly recommended — the public URL of this manager
+      (e.g. http://<ha-host>:3552 or https://manager.example.com). Enrollment
+      tokens generated while it is set carry the manager URL, so agents need
+      no URL configuration. Set it before generating enrollment tokens.
+  ARCANE_ENCRYPTION_KEY:
+    name: Encryption Key
+    description: >-
+      Optional — encrypts sensitive settings in the database. Generated on
+      the first start and stored in the app data
+      (/app/data/arcane-encryption-key); leave empty to use the stored key.
+      Do not change it after the first start. Loss of the app data (or this
+      file) makes the database unrecoverable.
+  ARCANE_DEFAULT_ADMIN_PASSWORD:
+    name: Admin Password
+    description: >-
+      Optional — password for the default admin user "arcane". Generated on
+      the first start and logged once in the app logs; leave empty to use it.
+      Only applied on the very first start (when no users exist yet). Must be
+      at least 12 characters with an upper-case letter, a lower-case letter,
+      a number and a symbol.
+  DOCKER_HOST:
+    name: Docker Host
+    description: >-
+      Optional. Docker daemon socket the manager talks to — keep the default:
+      the Supervisor mounts the host Docker socket at /run/docker.sock.

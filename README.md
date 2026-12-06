@@ -14,9 +14,11 @@ A [Home Assistant](https://home-assistant.io) app repository for [Arcane](https:
 
 The Arcane Agent app connects a Home Assistant host to a remote Arcane Manager instance, so the manager can manage the Docker engine of the host. It does not provide Arcane itself — you need a running Arcane Manager.
 
+The Arcane Manager app runs the Arcane Manager itself — the web interface, REST API and agent tunnel on port 3552. It can also manage the Docker engine of the Home Assistant host.
+
 [![Add App to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https://github.com/SirUli/home-assistant-app-arcane)
 
-Please enter the subfolder [arcane-agent](arcane-agent/) for further details on the [CHANGELOG](arcane-agent/CHANGELOG.md), [README](arcane-agent/README.md) and [DOCS](arcane-agent/DOCS.md)
+Please enter the subfolder [arcane-agent](arcane-agent/) or [arcane-manager](arcane-manager/) for further details on the CHANGELOG, README and DOCS of each app.
 
 [commits-shield]: https://img.shields.io/github/commit-activity/y/SirUli/home-assistant-app-arcane.svg
 [commits]: https://github.com/SirUli/home-assistant-app-arcane/commits/main

@@ -1,0 +1,10 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Home Assistant App: Arcane Manager
+# Starts the Arcane manager
+# ==============================================================================
+
+bashio::log.info "Starting Arcane Manager..."
+
+exec /usr/bin/arcane-manager.sh
