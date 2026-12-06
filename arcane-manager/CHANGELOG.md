@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.2.1](https://github.com/SirUli/home-assistant-app-arcane/releases/tag/v3.2.1) (2026-12-06)
+
+* Update to Arcane v3.2.1 — see [upstream release notes](https://github.com/getarcaneapp/arcane/releases/tag/v3.2.1)
+
+
 <!-- Release entries are prepended automatically by the release workflow. -->
 
 Hint: As we are using an "Out of the Box" Container Image from Arcane, the changelog of it can be found [here](https://github.com/getarcaneapp/arcane/releases).
