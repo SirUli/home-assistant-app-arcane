@@ -1,0 +1,27 @@
+configuration:
+  ARCANE_AGENT_TOKEN:
+    name: Enrollment Token
+    description: >-
+      Required — the only mandatory field. Enrollment token (arc_etkn_...)
+      generated in the Arcane Manager under Agents -> Add Agent (set
+      ARCANE_APP_URL on the manager first, so the token carries the manager
+      URL), or an existing agent API key (arc_...). Consumed on the first
+      start; the agent stores its own encrypted key in the app data
+      afterwards.
+  ARCANE_MANAGER_API_URL:
+    name: Arcane Manager URL
+    description: >-
+      Optional — deprecated. Override for the manager URL, only needed for
+      older enrollment tokens that do not carry it. Prefer setting
+      ARCANE_APP_URL on the manager and generating a new token. Leave empty
+      otherwise.
+  DOCKER_HOST:
+    name: Docker Host
+    description: >-
+      Optional. Docker daemon socket the agent talks to — keep the default:
+      the Supervisor mounts the host Docker socket at /run/docker.sock.
+  ARCANE_AGENT_TRANSPORT:
+    name: Transport
+    description: >-
+      Optional. Transport for the outbound connection to the manager. "auto"
+      (default) prefers gRPC with WebSocket fallback.

@@ -1,0 +1,10 @@
+#!/command/with-contenv bashio
+# shellcheck shell=bash
+# ==============================================================================
+# Home Assistant App: Arcane Agent
+# Starts the Arcane agent
+# ==============================================================================
+
+bashio::log.info "Starting Arcane Agent..."
+
+exec /usr/bin/arcane-agent.sh

@@ -1,0 +1,40 @@
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: [
+    "config:recommended",
+    ":dependencyDashboard",
+    ":semanticCommits",
+    ":semanticCommitTypeAll(fix)",
+    ":automergeAll",
+    ":enablePreCommit",
+  ],
+  // Merge dependency updates automatically once the 24h cooldown passed —
+  // no manual approval required.
+  platformAutomerge: true,
+  customManagers: [
+    {
+      customType: "regex",
+      fileMatch: ["(^|/|.)config.yaml$"],
+      matchStrings: [
+        'datasource=(?<datasource>.*?) depName=(?<depName>.*?)( versioning=(?<versioning>.*?))?\\sversion:\\s*"(?<currentValue>.*)"\\s',
+      ],
+      versioningTemplate: "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}",
+    },
+  ],
+  packageRules: [
+    {
+      // The Dockerfile builds FROM ghcr.io/getarcaneapp/agent:v${BUILD_VERSION};
+      // the tag is driven by config.yaml via the custom manager above.
+      matchManagers: ["dockerfile"],
+      enabled: false,
+    },
+    {
+      matchManagers: ["pre-commit"],
+      automerge: true,
+      automergeType: "pr",
+      semanticCommitType: "chore",
+    },
+  ],
+  // Cooldown: only propose updates that are at least 24 hours old.
+  minimumReleaseAge: "24 hours",
+}

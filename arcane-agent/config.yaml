@@ -1,0 +1,25 @@
+---
+name: "Arcane Agent"
+description: "Connect this host to an Arcane Manager and let it manage the local Docker engine."
+# renovate: datasource=github-releases depName=getarcaneapp/arcane
+version: "3.2.1"
+slug: "arcane-agent"
+arch:
+  - aarch64
+  - amd64
+url: https://getarcane.app
+init: false
+docker_api: true
+map:
+  - type: data
+    path: /app/data
+options:
+  ARCANE_AGENT_TOKEN: ""
+  ARCANE_MANAGER_API_URL: ""
+  DOCKER_HOST: "unix:///run/docker.sock"
+  ARCANE_AGENT_TRANSPORT: "auto"
+schema:
+  ARCANE_AGENT_TOKEN: password
+  ARCANE_MANAGER_API_URL: str?
+  DOCKER_HOST: str?
+  ARCANE_AGENT_TRANSPORT: list(auto|websocket|grpc)?
