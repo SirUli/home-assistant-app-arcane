@@ -2,7 +2,7 @@
 name: "Arcane Agent"
 description: "Connect this host to an Arcane Manager and let it manage the local Docker engine."
 # renovate: datasource=github-releases depName=getarcaneapp/arcane
-version: "3.3.0"
+version: "3.3.1"
 slug: "arcane-agent"
 arch:
   - aarch64
