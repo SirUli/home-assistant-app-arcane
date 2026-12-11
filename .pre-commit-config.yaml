@@ -29,7 +29,7 @@ repos:
         description: FIX markdownlint to check for formatting issues
         types: [file, markdown]
   - repo: https://github.com/renovatebot/pre-commit-hooks
-    rev: 45.25.3
+    rev: 45.28.3
     hooks:
       - id: renovate-config-validator
   - repo: local
