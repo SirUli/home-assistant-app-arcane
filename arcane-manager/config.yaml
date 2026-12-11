@@ -2,7 +2,7 @@
 name: "Arcane Manager"
 description: "Run an Arcane Manager — the web UI and API that manages your Docker environment, including the Docker engine of this host."
 # renovate: datasource=github-releases depName=getarcaneapp/arcane
-version: "3.2.1"
+version: "3.3.0"
 slug: "arcane-manager"
 arch:
   - aarch64
