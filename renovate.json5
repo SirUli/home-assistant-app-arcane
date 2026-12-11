@@ -1,47 +1,47 @@
 {
-  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  $schema: 'https://docs.renovatebot.com/renovate-schema.json',
   extends: [
-    "config:recommended",
-    ":dependencyDashboard",
-    ":semanticCommits",
-    ":semanticCommitTypeAll(fix)",
-    ":automergeAll",
-    ":enablePreCommit",
+    'config:recommended',
+    ':dependencyDashboard',
+    ':semanticCommits',
+    ':semanticCommitTypeAll(fix)',
+    ':automergeAll',
+    ':enablePreCommit',
   ],
-  // Merge dependency updates automatically once the 24h cooldown passed —
-  // no manual approval required.
   platformAutomerge: true,
   customManagers: [
     {
-      customType: "regex",
-      fileMatch: ["(^|/|.)config.yaml$"],
+      customType: 'regex',
+      managerFilePatterns: [
+        '/(^|/|.)config.yaml$/',
+      ],
       matchStrings: [
         'datasource=(?<datasource>.*?) depName=(?<depName>.*?)( versioning=(?<versioning>.*?))?\\sversion:\\s*"(?<currentValue>.*)"\\s',
       ],
-      versioningTemplate: "{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}",
+      versioningTemplate: '{{#if versioning}}{{{versioning}}}{{else}}semver{{/if}}',
     },
   ],
   packageRules: [
     {
-      // Both apps track the same upstream version: keep the two config.yaml
-      // bumps in a single PR so the unified release workflow sees equal
-      // versions right after the merge.
-      matchPackageNames: ["getarcaneapp/arcane"],
-      groupName: "Arcane",
+      matchPackageNames: [
+        'getarcaneapp/arcane',
+      ],
+      groupName: 'Arcane',
     },
     {
-      // The Dockerfiles build FROM ghcr.io/getarcaneapp/{agent,manager}:v${BUILD_VERSION};
-      // the tags are driven by the config.yaml files via the custom manager above.
-      matchManagers: ["dockerfile"],
+      matchManagers: [
+        'dockerfile',
+      ],
       enabled: false,
     },
     {
-      matchManagers: ["pre-commit"],
+      matchManagers: [
+        'pre-commit',
+      ],
       automerge: true,
-      automergeType: "pr",
-      semanticCommitType: "chore",
+      automergeType: 'pr',
+      semanticCommitType: 'chore',
     },
   ],
-  // Cooldown: only propose updates that are at least 24 hours old.
-  minimumReleaseAge: "24 hours",
+  minimumReleaseAge: '24 hours',
 }
