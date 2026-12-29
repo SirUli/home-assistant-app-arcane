@@ -43,5 +43,5 @@
       semanticCommitType: 'chore',
     },
   ],
-  minimumReleaseAge: '24 hours',
+  minimumReleaseAge: '0 days',
 }
