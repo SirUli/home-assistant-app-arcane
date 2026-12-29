@@ -1,5 +1,10 @@
 # Changelog
 
+## [3.5.1](https://github.com/SirUli/home-assistant-app-arcane/releases/tag/v3.5.1) (2026-12-29)
+
+* Update to Arcane v3.5.1 — see [upstream release notes](https://github.com/getarcaneapp/arcane/releases/tag/v3.5.1)
+
+
 ## [3.5.0](https://github.com/SirUli/home-assistant-app-arcane/releases/tag/v3.5.0) (2026-12-25)
 
 * Update to Arcane v3.5.0 — see [upstream release notes](https://github.com/getarcaneapp/arcane/releases/tag/v3.5.0)
